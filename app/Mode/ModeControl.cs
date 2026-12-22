@@ -429,19 +429,32 @@ namespace GHelper.Mode
                 Program.acpi.DeviceSet(AsusACPI.PPT_TEMP9E, cputemp, "PowerLimit 9E (CPU Temp)");
         }
 
+        private static readonly object _clocksLock = new();
+
         public void SetGPUClocks(bool launchAsAdmin = true, bool reset = false)
         {
             Task.Run(() =>
             {
-                if (!ProcessHelper.IsUserAdministrator() && PrivilegedAgent.IsAvailable)
+                bool useAgent = !ProcessHelper.IsUserAdministrator() && PrivilegedAgent.IsAvailable;
+                bool? changed;
+
+                // One at a time, so quick mode switches always end up with clocks of the last mode
+                lock (_clocksLock)
                 {
-                    if (!reset && !HasGPUClocks()) return;
-                    if (PrivilegedAgent.Send(reset ? AgentCommand.GpuClocksReset : AgentCommand.GpuClocks)) settings.GPUInit();
-                    return;
+                    if (HasGPUClocks()) AppConfig.Set("gpu_clocks_set", 1);
+                    // Mode has no clocks of its own, but GPU still runs with the ones from another mode
+                    else if (AppConfig.Is("gpu_clocks_set")) reset = true;
+                    else if (!reset) return;
+
+                    if (useAgent)
+                        changed = PrivilegedAgent.Send(reset ? AgentCommand.GpuClocksReset : AgentCommand.GpuClocks) ? false : null;
+                    else
+                        changed = ApplyGPUClocks(reset);
+
+                    if (changed is null) return;
+                    if (reset && (useAgent || ProcessHelper.IsUserAdministrator())) AppConfig.Set("gpu_clocks_set", 0);
                 }
 
-                bool? changed = ApplyGPUClocks(reset);
-                if (changed is null) return;
                 if (changed == true && launchAsAdmin) ProcessHelper.RunAsAdmin("gpu");
 
                 settings.GPUInit();
