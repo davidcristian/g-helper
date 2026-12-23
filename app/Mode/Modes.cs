@@ -181,9 +181,15 @@
         }
 
 
-        public static int GetNext(bool back = false)
+        public static bool HasCustom()
+        {
+            return GetList().Any(mode => mode > 2);
+        }
+
+        public static int GetNext(bool back = false, bool customOnly = false)
         {
             var modes = GetList();
+            if (customOnly) modes.RemoveAll(mode => mode <= 2);
             int index = modes.IndexOf(GetCurrent());
 
             if (back)

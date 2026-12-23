@@ -213,8 +213,10 @@ namespace GHelper.Mode
 
         }
 
-        public void CyclePerformanceMode(bool back = false)
+        public void CyclePerformanceMode(bool back = false, bool customOnly = false)
         {
+            if (customOnly && !Modes.HasCustom()) return;
+
             int delay = AppConfig.Get("mode_delay", 1000);
 
             if (modeToggleTimer is null)
@@ -225,7 +227,7 @@ namespace GHelper.Mode
 
             modeToggleTimer.Stop();
             modeToggleTimer.Start();
-            Modes.SetCurrent(Modes.GetNext(back));
+            Modes.SetCurrent(Modes.GetNext(back, customOnly));
             Toast();
         }
 

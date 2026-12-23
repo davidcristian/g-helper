@@ -693,6 +693,9 @@ namespace GHelper.Input
                 case "performance":
                     modeControl.CyclePerformanceMode(Control.ModifierKeys == Keys.Shift);
                     break;
+                case "performance_custom":
+                    modeControl.CyclePerformanceMode(Control.ModifierKeys == Keys.Shift, true);
+                    break;
                 case "ghelper":
                     try
                     {

@@ -39,6 +39,7 @@ namespace GHelper
               {"play", Properties.Strings.PlayPause},
               {"aura", Properties.Strings.ToggleAura},
               {"performance", Properties.Strings.PerformanceMode},
+              {"performance_custom", Properties.Strings.PerformanceMode + " (" + Properties.Strings.Custom + ")"},
               {"screen", Properties.Strings.ToggleScreen},
               {"lock", Properties.Strings.LockScreen},
               {"miniled", Properties.Strings.ToggleMiniled},
