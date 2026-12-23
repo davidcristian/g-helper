@@ -592,6 +592,27 @@ namespace GHelper.Input
         }
 
 
+        // Key action that switches to a specific mode, followed by mode number
+        public const string ModeAction = "performance_";
+
+        static readonly string[] bindingNames = ["m1", "m2", "m3", "m4", "m5", "fnf4", "fnc", "fnv", "fne", "paddle", "cc"];
+
+        // Deleted mode number is reused by the next one added, so keys shouldn't keep pointing to it
+        public void RemoveModeBindings(int mode)
+        {
+            bool changed = false;
+            foreach (string name in bindingNames)
+            {
+                if (AppConfig.GetString(name) != ModeAction + mode) continue;
+                AppConfig.Set(name, "");
+                changed = true;
+            }
+
+            if (!changed) return;
+            MKeyControl.ApplyAll();
+            RegisterKeys();
+        }
+
         public static void KeyProcess(string name = "m3")
         {
             if (name == "m4" && Control.ModifierKeys == (Keys.Control | Keys.Shift | Keys.Alt))
@@ -720,6 +741,10 @@ namespace GHelper.Input
                     break;
                 case "touchpad":
                     ToggleTouchpadEvent(true);
+                    break;
+                case not null when action.StartsWith(ModeAction):
+                    if (int.TryParse(action[ModeAction.Length..], out int mode) && Modes.Exists(mode))
+                        modeControl.SetPerformanceMode(mode, true);
                     break;
                 default:
                     break;

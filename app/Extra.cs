@@ -54,6 +54,9 @@ namespace GHelper
               {"custom", Properties.Strings.Custom}
             };
 
+            foreach (var mode in Modes.GetDictonary())
+                customActions.Add(InputDispatcher.ModeAction + mode.Key, Properties.Strings.PerformanceMode + ": " + mode.Value);
+
             if (AppConfig.IsDUO())
             {
                 customActions.Add("screenpad_down", Properties.Strings.ScreenPadDown);

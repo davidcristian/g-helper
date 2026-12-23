@@ -555,6 +555,7 @@ namespace GHelper
             if (!Modes.IsCurrentCustom()) return;
 
             Modes.Remove(mode);
+            Program.inputDispatcher?.RemoveModeBindings(mode);
             FillModes();
             modeControl.SetPerformanceMode(AsusACPI.PerformanceBalanced);
 
